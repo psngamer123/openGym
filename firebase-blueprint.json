@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "UserProfileSync": {
+      "title": "UserProfileSync",
+      "description": "Synced openGym user preferences, goals, and seasonal progress stored under /users/{userId}/profile/settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Optional user display name." },
+        "unit": { "type": "string", "enum": ["kg", "lbs"], "description": "Preferred weight unit." },
+        "language": { "type": "string", "description": "ISO language code." },
+        "theme": { "type": "string", "description": "Theme mode preference." },
+        "accentColor": { "type": "string", "description": "Accent theme identifier." },
+        "restTimerSec": { "type": "integer", "description": "Default rest timer duration in seconds." },
+        "weeklyGoal": { "type": "integer", "description": "Weekly workout target (1-7)." },
+        "seasonalThemeMode": { "type": "string", "description": "Seasonal engine mode (AUTO, CHRISTMAS, HALLOWEEN, SPRING, OFF)." },
+        "adventOpenedDays": { "type": "array", "description": "Unlocked December Advent Calendar day numbers (1-24)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "unit",
+        "language",
+        "theme",
+        "accentColor",
+        "restTimerSec",
+        "weeklyGoal",
+        "seasonalThemeMode",
+        "adventOpenedDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoutineSync": {
+      "title": "RoutineSync",
+      "description": "User-authored training routine synced to cloud.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Routine title." },
+        "description": { "type": "string", "description": "Routine description." },
+        "sortOrder": { "type": "integer", "description": "Display order index." },
+        "exercises": { "type": "array", "description": "Native list of routine exercise maps." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "description", "sortOrder", "exercises", "createdAt", "updatedAt"]
+    },
+    "ScheduleDaySync": {
+      "title": "ScheduleDaySync",
+      "description": "Weekly day-to-routine assignment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "dayOfWeek": { "type": "integer", "description": "Day index 0 (Monday) through 6 (Sunday)." },
+        "routineId": { "type": "string", "description": "Assigned routine ID or empty string for rest day." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dayOfWeek", "routineId", "createdAt", "updatedAt"]
+    },
+    "WorkoutSync": {
+      "title": "WorkoutSync",
+      "description": "Completed workout session record synced to cloud.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "routineId": { "type": "string", "description": "Source routine identifier." },
+        "routineName": { "type": "string", "description": "Display name of the routine." },
+        "dateIso": { "type": "string", "description": "Workout date in YYYY-MM-DD format." },
+        "startedAtMs": { "type": "integer", "description": "Epoch millis when workout started." },
+        "durationSec": { "type": "integer", "description": "Duration in seconds." },
+        "totalVolume": { "type": "number", "description": "Total lifted volume in kg." },
+        "completedSets": { "type": "integer", "description": "Count of completed sets." },
+        "mood": { "type": "integer", "description": "Post-workout mood rating (0-5)." },
+        "notes": { "type": "string", "description": "Workout notes." },
+        "exercises": { "type": "array", "description": "Native list of logged exercise and set maps." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "routineId",
+        "routineName",
+        "dateIso",
+        "startedAtMs",
+        "durationSec",
+        "totalVolume",
+        "completedSets",
+        "mood",
+        "notes",
+        "exercises",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BodyWeightSync": {
+      "title": "BodyWeightSync",
+      "description": "Daily body weight entry synced to cloud.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "dateIso": { "type": "string", "description": "Measurement date in YYYY-MM-DD format." },
+        "weightKg": { "type": "number", "description": "Weight in kilograms." },
+        "note": { "type": "string", "description": "Optional note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateIso", "weightKg", "note", "createdAt", "updatedAt"]
+    },
+    "BodyMeasurementSync": {
+      "title": "BodyMeasurementSync",
+      "description": "Body circumference and bodyfat measurements synced to cloud (progress photos remain local-only).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "dateIso": { "type": "string", "description": "Measurement date in YYYY-MM-DD format." },
+        "metrics": { "type": "object", "description": "Native map of metric key to numeric measurement value." },
+        "note": { "type": "string", "description": "Optional note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateIso", "metrics", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfileSync" },
+      "description": "User settings and profile sync document (settings)."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/RoutineSync" },
+      "description": "User-owned workout routines."
+    },
+    "/users/{userId}/schedule/{dayKey}": {
+      "schema": { "$ref": "#/entities/ScheduleDaySync" },
+      "description": "User-owned weekly schedule slots (day_0 through day_6)."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutSync" },
+      "description": "User-owned completed workout logs."
+    },
+    "/users/{userId}/bodyWeights/{dateIso}": {
+      "schema": { "$ref": "#/entities/BodyWeightSync" },
+      "description": "User-owned body weight history."
+    },
+    "/users/{userId}/measurements/{dateIso}": {
+      "schema": { "$ref": "#/entities/BodyMeasurementSync" },
+      "description": "User-owned body circumference measurements."
+    }
+  }
+}

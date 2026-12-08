@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfileSync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.unit is string && data.unit in ['kg', 'lbs'] &&
+             data.language is string && data.language.size() >= 2 && data.language.size() <= 12 &&
+             data.theme is string && data.theme.size() >= 1 && data.theme.size() <= 20 &&
+             data.accentColor is string && data.accentColor.size() >= 1 && data.accentColor.size() <= 30 &&
+             data.restTimerSec is int && data.restTimerSec >= 0 && data.restTimerSec <= 600 &&
+             data.weeklyGoal is int && data.weeklyGoal >= 1 && data.weeklyGoal <= 7 &&
+             data.seasonalThemeMode is string && data.seasonalThemeMode in ['AUTO', 'CHRISTMAS', 'HALLOWEEN', 'SPRING', 'OFF'] &&
+             data.adventOpenedDays is list && data.adventOpenedDays.size() <= 24 &&
+             (data.adventOpenedDays.size() == 0 || data.adventOpenedDays[0] is int) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoutineSync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.description is string && data.description.size() <= 300 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 500 &&
+             data.exercises is list && data.exercises.size() <= 40 &&
+             (data.exercises.size() == 0 || data.exercises[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScheduleDaySync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.dayOfWeek is int && data.dayOfWeek >= 0 && data.dayOfWeek <= 6 &&
+             data.routineId is string && data.routineId.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkoutSync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.routineId is string && data.routineId.size() <= 128 &&
+             data.routineName is string && data.routineName.size() >= 1 && data.routineName.size() <= 120 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.startedAtMs is int && data.startedAtMs >= 0 &&
+             data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+             data.totalVolume is number && data.totalVolume >= 0 && data.totalVolume <= 5000000 &&
+             data.completedSets is int && data.completedSets >= 0 && data.completedSets <= 500 &&
+             data.mood is int && data.mood >= 0 && data.mood <= 5 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.exercises is list && data.exercises.size() <= 40 &&
+             (data.exercises.size() == 0 || data.exercises[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBodyWeightSync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.weightKg is number && data.weightKg >= 10 && data.weightKg <= 500 &&
+             data.note is string && data.note.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBodyMeasurementSync(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.metrics is map && data.metrics.size() <= 24 &&
+             data.note is string && data.note.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      // User profile & settings sync
+      match /profile/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(docId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'displayName', 'unit', 'language', 'theme',
+                           'accentColor', 'restTimerSec', 'weeklyGoal',
+                           'seasonalThemeMode', 'adventOpenedDays', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'displayName', 'unit', 'language', 'theme',
+                           'accentColor', 'restTimerSec', 'weeklyGoal',
+                           'seasonalThemeMode', 'adventOpenedDays', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserProfileSync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(docId) &&
+                         isValidUserProfileSync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'unit', 'language', 'theme',
+                           'accentColor', 'restTimerSec', 'weeklyGoal',
+                           'seasonalThemeMode', 'adventOpenedDays', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      // Synced workout routines
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'description', 'sortOrder', 'exercises', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'description', 'sortOrder', 'exercises', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRoutineSync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(routineId) &&
+                         isValidRoutineSync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'description', 'sortOrder', 'exercises', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(routineId);
+      }
+
+      // Synced weekly schedule
+      match /schedule/{dayKey} {
+        allow get: if isOwner(userId) && isValidId(dayKey);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(dayKey) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dayOfWeek', 'routineId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dayOfWeek', 'routineId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidScheduleDaySync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(dayKey) &&
+                         isValidScheduleDaySync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dayOfWeek', 'routineId', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(dayKey);
+      }
+
+      // Synced completed workouts
+      match /workouts/{workoutId} {
+        allow get: if isOwner(userId) && isValidId(workoutId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'routineId', 'routineName', 'dateIso',
+                           'startedAtMs', 'durationSec', 'totalVolume', 'completedSets',
+                           'mood', 'notes', 'exercises', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'routineId', 'routineName', 'dateIso',
+                           'startedAtMs', 'durationSec', 'totalVolume', 'completedSets',
+                           'mood', 'notes', 'exercises', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWorkoutSync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         isValidWorkoutSync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'routineId', 'routineName', 'dateIso', 'startedAtMs',
+                           'durationSec', 'totalVolume', 'completedSets',
+                           'mood', 'notes', 'exercises', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      // Synced body weight logs
+      match /bodyWeights/{dateIso} {
+        allow get: if isOwner(userId) && isValidId(dateIso);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateIso', 'weightKg', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateIso', 'weightKg', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBodyWeightSync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         isValidBodyWeightSync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateIso', 'weightKg', 'note', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(dateIso);
+      }
+
+      // Synced body circumference measurements (progress photos remain local-only)
+      match /measurements/{dateIso} {
+        allow get: if isOwner(userId) && isValidId(dateIso);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateIso', 'metrics', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateIso', 'metrics', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBodyMeasurementSync(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         isValidBodyMeasurementSync(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateIso', 'metrics', 'note', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(dateIso);
+      }
+    }
+  }
+}

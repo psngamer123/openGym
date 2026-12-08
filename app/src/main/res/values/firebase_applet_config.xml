@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-opengym-8beb9f22-9bf8-44a6-8fff-e7f9912e2a7e</string>
+    <string name="recaptcha_site_key" translatable="false">6LdKOEIuAAAAAOp_JM85rYA8dHRaeIw1UlYKa5fg</string>
+</resources>

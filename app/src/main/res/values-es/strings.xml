@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">openGym</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_start">Iniciar</string>
+    <string name="nav_resume">Reanudar</string>
+    <string name="nav_stats">Estadísticas</string>
+    <string name="nav_exercises">Ejercicios</string>
+    <string name="home_this_week">Esta semana</string>
+    <string name="home_start">Iniciar</string>
+    <string name="home_choose_other">Elegir otro entrenamiento</string>
+    <string name="home_rest_day">Día de descanso</string>
+    <string name="home_recovery">Recuperación</string>
+    <string name="home_challenges">Retos de este mes</string>
+    <string name="home_customize">Personalizar</string>
+    <string name="home_checkin">Check-in en gimnasio</string>
+    <string name="home_checkin_action">Hacer check-in</string>
+    <string name="home_checkin_done">Check-in hecho</string>
+    <string name="plan_title">Plan</string>
+    <string name="plan_subtitle">Tu rutina semanal</string>
+    <string name="plan_schedule">Calendario</string>
+    <string name="plan_routines">Rutinas</string>
+    <string name="plan_how_you_train">Cómo entrenas</string>
+    <string name="plan_fixed_week">Semana fija</string>
+    <string name="plan_rotation">Rotación</string>
+    <string name="workout_finish">Finalizar</string>
+    <string name="workout_add_set">Añadir serie</string>
+    <string name="workout_skip">Saltar</string>
+    <string name="workout_rest">Descanso</string>
+    <string name="exercises_title">Ejercicios</string>
+    <string name="exercises_search_hint">Buscar ejercicios...</string>
+    <string name="exercises_create_title">Crea tu propio ejercicio</string>
+    <string name="exercises_create_subtitle">Nombre, zona, equipo y músculo objetivo</string>
+    <string name="stats_title">Estadísticas</string>
+    <string name="stats_subtitle">Progreso e historial</string>
+    <string name="settings_title">Configuración</string>
+</resources>

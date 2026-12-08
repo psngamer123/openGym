@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_cards" path="shared_cards/" />
+    <cache-path name="exports" path="exports/" />
+    <cache-path name="camera_captures" path="camera_captures/" />
+    <files-path name="custom_exercise_media" path="custom_exercise_media/" />
+</paths>
